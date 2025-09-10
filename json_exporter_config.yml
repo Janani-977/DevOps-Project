@@ -1,0 +1,12 @@
+modules:
+  default:
+    metrics:
+      - name: app_health_status
+        path: "{.status}"
+        help: "Application health check status"
+        type: object
+        values:
+          "200": 1
+          "*": 0
+          "": 0
+

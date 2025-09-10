@@ -1,0 +1,12 @@
+groups:
+  - name: app-health
+    rules:
+      - alert: AppDown
+        expr: app_health_status_200 == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "React App is DOWN"
+          description: "The health endpoint did not return 200"
+

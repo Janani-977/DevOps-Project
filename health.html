@@ -1,39 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <title>Health Check</title>
+  <meta charset="utf-8">
+  <title>App Health Status</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f6f8fa;
-      color: #24292e;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-    }
-    .status {
-      padding: 1rem 2rem;
-      border-radius: 8px;
-      background: #e6ffed;
-      color: #22863a;
-      font-size: 1.2rem;
-      font-weight: bold;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .meta {
-      margin-top: 1rem;
-      font-size: 0.9rem;
-      color: #586069;
-    }
+    body { font-family: sans-serif; padding: 20px; }
+    #status { font-weight: bold; padding: 10px; }
+    .ok { color: green; }
+    .fail { color: red; }
   </style>
 </head>
 <body>
-  <div class="status">Application is Healthy</div>
-  <div class="meta">Nginx is running and serving static files</div>
+  <h1>Application Health Check</h1>
+  <div id="status">Checking...</div>
+  <button onclick="check()">Check Now</button>
+
+  <script>
+    async function check() {
+      try {
+        const r = await fetch('/health-check', {cache: 'no-store'});
+        const text = await r.text();
+        const div = document.getElementById('status');
+        if (r.ok) {
+          div.innerText = `${r.status} - ${text}`;
+          div.className = 'ok';
+        } else {
+          div.innerText = `${r.status} - ${text}`;
+          div.className = 'fail';
+        }
+      } catch (err) {
+        document.getElementById('status').innerText = 'Network error';
+        document.getElementById('status').className = 'fail';
+      }
+    }
+    check();
+    setInterval(check, 10000); // auto refresh every 10s
+  </script>
 </body>
 </html>
 
